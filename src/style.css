@@ -1,0 +1,738 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+#lks-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#chat-panel {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 330px;
+  height: 476px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 102, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+#chat-panel.visible {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(0, 102, 255, 0.1);
+  flex-shrink: 0;
+  cursor: grab;
+  -webkit-app-region: no-drag;
+}
+
+.chat-header:active {
+  cursor: grabbing;
+}
+
+.chat-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0066FF;
+}
+
+.chat-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-header-actions button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(0, 102, 255, 0.06);
+  color: #666;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.chat-header-actions button:hover {
+  background: rgba(0, 102, 255, 0.12);
+  color: #0066FF;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-behavior: smooth;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(0, 102, 255, 0.15);
+  border-radius: 2px;
+}
+
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  animation: msgFadeIn 0.3s ease-out;
+}
+
+@keyframes msgFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-msg-user {
+  align-items: flex-end;
+}
+
+.chat-msg-ai {
+  align-items: flex-start;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.chat-msg-user .chat-bubble {
+  background: #0066FF;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-msg-ai .chat-bubble {
+  background: #F0F4FF;
+  color: #333;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble-html {
+  padding: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.chat-bubble-html a {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 热榜卡片样式 */
+.hotlist-container {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hotlist-header {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.hotlist-source {
+  font-size: 11px;
+  color: #888;
+  margin-bottom: 10px;
+  padding: 4px 8px;
+  background: rgba(0, 102, 255, 0.04);
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.hotlist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hotlist-item {
+  padding: 10px 12px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 102, 255, 0.08);
+}
+
+.hotlist-item-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hotlist-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0066FF;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.hotlist-emoji {
+  flex-shrink: 0;
+}
+
+.hotlist-title {
+  color: #333;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.hotlist-title:hover {
+  color: #0066FF;
+  text-decoration: underline;
+}
+
+.hotlist-comment {
+  margin-top: 6px;
+  padding-left: 28px;
+  font-size: 12px;
+  color: #666;
+  font-style: italic;
+}
+
+.hotlist-meta {
+  margin-top: 4px;
+  padding-left: 28px;
+  font-size: 11px;
+  color: #999;
+}
+
+.hotlist-footer {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #888;
+  text-align: center;
+}
+
+/* 小说卡片样式 */
+.novel-container {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.novel-header {
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.novel-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.novel-item {
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 102, 255, 0.08);
+}
+
+.novel-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.novel-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FF6B6B;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.novel-title {
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+}
+
+.novel-rating {
+  font-size: 12px;
+  color: #FF9500;
+  flex-shrink: 0;
+}
+
+.novel-author {
+  font-size: 12px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.novel-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.novel-desc {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.novel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.novel-tag {
+  padding: 2px 8px;
+  background: rgba(0, 102, 255, 0.06);
+  border-radius: 10px;
+  font-size: 11px;
+  color: #0066FF;
+}
+
+.novel-footer {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #888;
+  text-align: center;
+}
+
+.chat-input-area {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  gap: 8px;
+  border-top: 1px solid rgba(0, 102, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chat-input {
+  flex: 1;
+  height: 38px;
+  border: 1px solid rgba(0, 102, 255, 0.15);
+  border-radius: 19px;
+  padding: 0 14px;
+  font-size: 13px;
+  outline: none;
+  background: #F8FAFF;
+  color: #333;
+  transition: border-color 0.2s;
+}
+
+.chat-input::placeholder {
+  color: #AABBCC;
+}
+
+.chat-input:focus {
+  border-color: #0066FF;
+  background: white;
+}
+
+.chat-send-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #0066FF;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.chat-send-btn:hover {
+  background: #0052CC;
+  transform: scale(1.05);
+}
+
+.chat-send-btn:disabled {
+  background: #C0D0E0;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Mock 数据提示 */
+.hotlist-mock-tip {
+  font-size: 12px !important;
+  color: #666 !important;
+  background: rgba(0, 102, 255, 0.05) !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  margin-bottom: 12px !important;
+}
+
+/* 底部 API 配置提示 */
+.hotlist-api-hint {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(0, 102, 255, 0.04);
+  border-radius: 8px;
+}
+
+.hotlist-api-link {
+  color: #0066FF;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hotlist-api-link:hover {
+  text-decoration: underline;
+  color: #0052CC;
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.settings-panel {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.settings-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.settings-panel::-webkit-scrollbar-thumb {
+  background: rgba(0, 102, 255, 0.2);
+  border-radius: 2px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.settings-panel {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.settings-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0066FF;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.settings-section {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.settings-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+/* 配置引导模块 */
+.settings-guide {
+  background: linear-gradient(135deg, #FFF8E1 0%, #FFF3CD 100%);
+  border: 2px solid #FFE082;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-guide-icon {
+  font-size: 32px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.settings-guide-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #F57F17;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.settings-guide-text {
+  font-size: 12px;
+  color: #5D4037;
+  line-height: 1.8;
+}
+
+.settings-guide-text strong {
+  color: #E65100;
+}
+
+.settings-hint {
+  font-size: 11px;
+  color: #888;
+  margin-top: -8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 102, 255, 0.04);
+  border-radius: 8px;
+}
+
+.settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.settings-input {
+  height: 36px;
+  border: 1px solid #E0E8F0;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.settings-input:focus {
+  border-color: #0066FF;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.settings-cancel-btn, .settings-save-btn {
+  flex: 1;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.settings-cancel-btn {
+  background: #F0F0F0;
+  color: #666;
+}
+
+.settings-cancel-btn:hover {
+  background: #E0E0E0;
+}
+
+.settings-save-btn {
+  background: #0066FF;
+  color: white;
+}
+
+.settings-save-btn:hover {
+  background: #0052CC;
+}
+
+.context-menu {
+  position: fixed;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 4px 0;
+  z-index: 3000;
+  min-width: 140px;
+  animation: menuFadeIn 0.15s ease-out;
+}
+
+@keyframes menuFadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.context-menu-item {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.context-menu-item:hover {
+  background: rgba(0, 102, 255, 0.08);
+}
+
+.context-menu-danger {
+  color: #E53935;
+}
+
+.context-menu-danger:hover {
+  background: rgba(229, 57, 53, 0.08);
+}
+
+.context-menu-sep {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 4px 8px;
+}
+
+/* 快捷菜单样式 */
+#quick-menu {
+  display: flex;
+  width: 100%;
+}
+
+.quick-menu-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid rgba(0, 102, 255, 0.15);
+  border-radius: 16px;
+  background: rgba(0, 102, 255, 0.04);
+  color: #0066FF;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.quick-btn:hover {
+  background: rgba(0, 102, 255, 0.12);
+  border-color: rgba(0, 102, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.quick-btn:active {
+  transform: translateY(0);
+}
+
+.quick-icon {
+  font-size: 13px;
+}
+
+.quick-label {
+  font-weight: 500;
+}
